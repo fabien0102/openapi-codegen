@@ -454,7 +454,7 @@ export const factory = {
   },
   createJSDocComment(comment?: any, tags?: any) {
     return {
-      kind: 316,
+      kind: ast.SyntaxKind.JSDoc,
       _isJSDoc: true,
       _commentText: typeof comment === "string" ? comment : "",
       _tags: tags || [],
@@ -475,7 +475,7 @@ export const factory = {
     const nameStr =
       typeof name === "string" ? name : name?.text || name?._data?.text || "";
     return {
-      kind: 341,
+      kind: ast.SyntaxKind.JSDocPropertyTag,
       _tagName: tagNameStr,
       _name: nameStr,
       tagName:
@@ -613,7 +613,7 @@ export function createPrinter(_options?: {
   const api = getApi();
   return {
     printNode(_hint: EmitHint, node: any, _sourceFile?: any) {
-      if (node._isJSDoc || node.kind === 316) {
+      if (isJSDoc(node)) {
         return printJSDoc(node);
       }
       let printed = api.printer.printNode(node).replace(/^(?:\r?\n)+/, "");
