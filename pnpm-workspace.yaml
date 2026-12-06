@@ -69,6 +69,7 @@ minimumReleaseAgeExclude:
   - oxlint@1.94.0
   - tsrs@7.1.0-beta.tsrs2
   - vite-plus@1.7.0
+  - knip@6.53.0
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
   vite-plus: 1.7.0
