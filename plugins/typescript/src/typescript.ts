@@ -8,6 +8,10 @@ import { API } from "typescript/sync";
 export * from "typescript/ast";
 export * from "typescript/ast/is";
 
+export function isJSDoc(node: any) {
+  return node?._isJSDoc === true || is.isJSDoc(node);
+}
+
 /** @lintignore */
 export enum EmitHint {
   SourceFile = 0,
@@ -505,10 +509,10 @@ function printJSDoc(node: any): string {
 
 function getTypeName(typeNode: any): string | undefined {
   if (!typeNode) return undefined;
-  if (typeNode.kind === 150) return "number";
-  if (typeNode.kind === 153) return "string";
-  if (typeNode.kind === 136) return "boolean";
-  if (typeNode.kind === 106) return "null";
+  if (typeNode.kind === ast.SyntaxKind.NumberKeyword) return "number";
+  if (typeNode.kind === ast.SyntaxKind.StringKeyword) return "string";
+  if (typeNode.kind === ast.SyntaxKind.BooleanKeyword) return "boolean";
+  if (typeNode.kind === ast.SyntaxKind.NullKeyword) return "null";
   const tn = typeNode.typeName || typeNode._data?.typeName;
   if (tn) return tn.text || tn._data?.text;
   return undefined;
@@ -550,9 +554,9 @@ function injectInnerComments(root: any, text: string): string {
     const expectedType = getTypeName(node.type || node._data?.type);
     const regex = expectedType
       ? new RegExp(
-          `^(\\s*)(["']?)${escapedName}(["']?[?:;])\\s*${expectedType}`
+          `^(\\s*)(["']?)${escapedName}\\2\\??\\s*:\\s*${expectedType}`
         )
-      : new RegExp(`^(\\s*)(["']?)${escapedName}(["']?[?:;])`);
+      : new RegExp(`^(\\s*)(["']?)${escapedName}\\2\\??\\s*[:;]`);
 
     let matched = false;
     let fallbackIdx = -1;
@@ -568,7 +572,7 @@ function injectInnerComments(root: any, text: string): string {
       }
       if (
         fallbackIdx === -1 &&
-        line.match(new RegExp(`^(\\s*)(["']?)${escapedName}(["']?[?:;])`))
+        line.match(new RegExp(`^(\\s*)(["']?)${escapedName}\\2\\??\\s*[:;]`))
       ) {
         fallbackIdx = i;
         fallbackIndent = line.match(/^(\s*)/)?.[1] || "";
@@ -612,7 +616,7 @@ export function createPrinter(_options?: {
       if (node._isJSDoc || node.kind === 316) {
         return printJSDoc(node);
       }
-      let printed = api.printer.printNode(node);
+      let printed = api.printer.printNode(node).replace(/^(?:\r?\n)+/, "");
       if (node.__leadingComments && node.__leadingComments.length > 0) {
         let prefix = "";
         for (const c of node.__leadingComments) {
@@ -807,6 +811,7 @@ export function visitEachChild(node: any, visitor: any, _context?: any) {
 const tsCompat = {
   ...ast,
   ...is,
+  isJSDoc,
   factory,
   EmitHint,
   NewLineKind,
