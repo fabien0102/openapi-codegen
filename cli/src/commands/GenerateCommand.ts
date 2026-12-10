@@ -3,7 +3,7 @@ import { tasks } from "@clack/prompts";
 import * as t from "typanion";
 import fsExtra from "fs-extra";
 import { posix as path } from "path";
-import * as swc from "@swc/core";
+import { transformSync } from "@swc-next/transformer";
 import { fileURLToPath } from "url";
 import slash from "slash";
 
@@ -93,14 +93,23 @@ export class GenerateCommand extends Command {
     if (isTs) {
       const transpiledPath = `${dir}/${name}.mjs`;
 
-      const { code } = await swc.transformFile(userConfigPath, {
-        jsc: {
+      const source = await fsExtra.readFile(userConfigPath, "utf-8");
+      const { code, diagnostics } = transformSync(source, {
+        filename: userConfigPath,
+        transformer: {
           target: "es2022",
-        },
-        module: {
-          type: "es6",
+          module: "preserve",
         },
       });
+
+      const errors = diagnostics.filter((d) => d.severity === "error");
+      if (errors.length > 0) {
+        throw new Error(
+          `Failed to transform ${userConfigPath}:\n${errors
+            .map((e) => e.message)
+            .join("\n")}`
+        );
+      }
 
       // Write the transpiled file (.js)
       await fsExtra.outputFile(transpiledPath, code);
