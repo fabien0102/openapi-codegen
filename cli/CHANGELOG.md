@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.2](https://github.com/fabien0102/openapi-codegen/compare/cli-v4.0.1...cli-v4.0.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **cli:** replace @swc/core with @swc-next/transformer ([#367](https://github.com/fabien0102/openapi-codegen/issues/367)) ([104ffea](https://github.com/fabien0102/openapi-codegen/commit/104ffeab68138c794e0c68a48fee8ac267879b4e))
+
 ## [4.0.1](https://github.com/fabien0102/openapi-codegen/compare/cli-v4.0.0...cli-v4.0.1) (2026-11-18)
 
 

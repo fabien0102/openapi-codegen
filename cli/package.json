@@ -1,6 +1,6 @@
 {
   "name": "@openapi-codegen/cli",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "description": "OpenAPI Codegen cli",
   "keywords": [
     "codegen",
